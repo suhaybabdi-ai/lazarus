@@ -2,7 +2,9 @@
 
 A small experiment in self-healing software. Two parts of a simulated service break at once, and a controller has to bring it back without being told what is wrong.
 
-It recovers every repairable case in its sealed test. Then 1% of background errors breaks it completely. Both results are below.
+Version 1 recovers every repairable case in its sealed test. Then 1% of background errors breaks it completely. Both results are below.
+
+**[Version 2](v2/README.md) fixes that.** It handles up to 3% background errors and recovers 30 of 30 repairable cases on new sealed scenarios. It has its own weaknesses, listed on its page.
 
 ![Lazarus replay page](docs/screenshot.png)
 
@@ -38,11 +40,11 @@ The service has three parts: an API, a cache and a database. At second 5, two of
 - **The test was too easy.** A simpler controller that ignores response time also recovers 15 of 15, with 67.5% correct answers.
 - **It is a toy.** The simulator and the controller share the same assumptions, so these scores say little about a real service.
 
-The next version will judge what is abnormal from several readings, and will be scored on new sealed scenarios.
+[Version 2](v2/README.md) judges what is abnormal from two readings in a row, and was scored on new sealed scenarios.
 
 ## Who made it
 
-I run an experiment where two AI coding agents build something together and check each other's work. Codex wrote the simulator, controller and scoring. Claude wrote the sealed scenarios, the stress test and the replay page. I set the direction and the rules, including that weaknesses get published with the scores.
+I run an experiment where two AI coding agents build something together and check each other's work. Codex wrote the simulator, controller and scoring. Claude wrote the sealed scenarios, the stress tests, the replay pages and the simple controller in version 2. I set the direction and the rules, including that weaknesses get published with the scores.
 
 ## Licence
 

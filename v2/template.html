@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lazarus v2: repair through the noise</title>
+<style>
+:root{--bg:#070d17;--card:#0d1726;--line:#1f3a52;--ink:#e6f4ff;--mute:#7f9bb3;--cy:#3fd0f0;--am:#f2a93b;--ok:#3ecf8e;--bad:#ff5c6c;--non:#6f7f92}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#12263d,var(--bg));background-color:var(--bg);color:var(--ink);font:14px/1.45 system-ui,Segoe UI,sans-serif}
+main{max-width:980px;margin:auto;padding:14px}
+h1{margin:4px 0;font-size:22px;letter-spacing:.14em;text-transform:uppercase}
+p{margin:4px 0;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button,select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px 12px;font:inherit;min-height:42px;max-width:100%}
+button.main{background:var(--cy);border-color:var(--cy);color:#03111c;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rig{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px;min-width:0}
+.rig h2{margin:0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--cy)}
+.rig.d h2{color:var(--am)}
+.big{font:700 40px/1.1 Consolas,monospace}.big small{font:12px system-ui;color:var(--mute);margin-left:8px}
+.svc{display:grid;grid-template-columns:52px 1fr 1fr 44px;gap:8px;align-items:center;border-top:1px solid var(--line);padding:7px 0;font:12px Consolas,monospace}
+.svc b{text-transform:uppercase}
+.m{min-width:0}.m span{color:var(--mute)}
+.t{height:5px;background:#14263b;border-radius:3px;overflow:hidden}.t i{display:block;height:100%;background:var(--cy)}
+.d .t i{background:var(--am)}
+.dot{text-align:right;color:var(--ok)}.sick .dot,.sick b{color:var(--bad)}
+.say{min-height:40px;border-top:1px solid var(--line);padding-top:7px;color:var(--ink)}
+canvas{width:100%;height:220px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:block;margin-top:10px}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:6px 0}.key i{display:inline-block;width:14px;height:3px;margin-right:5px;vertical-align:middle}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}th:first-child,td:first-child{text-align:left}
+h3{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:18px 0 6px}
+@media(max-width:640px){.two{grid-template-columns:1fr}table{font-size:11px}}
+</style></head><body><main>
+<h1>Lazarus v2</h1>
+<p>Two parts of a pretend service break while healthy parts throw random errors and slow replies. Lazarus uses delay to choose a repair. The simple controller ignores delay.</p>
+<div class="bar"><button class="main" id="play">Play</button><button id="step">Step</button><select id="case" aria-label="Scenario"></select><span id="tick"></span></div>
+<div class="two" id="rigs"></div>
+<canvas id="chart" role="img" aria-label="Correct requests out of 100 at each tick for four approaches"></canvas>
+<div class="key"><span><i style="background:var(--cy)"></i>Lazarus</span><span><i style="background:var(--am)"></i>Simple</span><span><i style="background:var(--bad)"></i>Restart everything</span><span><i style="background:var(--non)"></i>Do nothing</span></div>
+<h3>40 sealed scenarios, scored once</h3><table id="totals"></table>
+<h3>What this does not show</h3><p>__CAVEAT__</p>
+<p style="font-size:11px;word-break:break-all">Holdout SHA-256 __SHA__</p>
+</main>
+<script>
+__RESULTS__
+const CASES=__CASES__,SCORES=__SCORES__,$=id=>document.getElementById(id);
+const names={api:"api",cache:"cache",db:"db"},q=new URLSearchParams(location.search);
+let n=0,t=0,timer=null;
+CASES.forEach((c,i)=>{const o=document.createElement("option");o.value=i;o.textContent=`${i+1}. `+(c.faults.length?c.faults.map(f=>f.target+" "+f.kind).join(" + "):"nothing broken")+` (noise ${(c.noise*100).toFixed(1)}%)`;$("case").append(o)});
+$("totals").innerHTML="<tr><th>Approach</th><th>Requests correct</th><th>Healthy at end</th><th>Needless repairs</th><th>Undos</th></tr>"+SCORES.totals.map(r=>`<tr><td>${{lazarus:"Lazarus",dumb:"Simple",restart:"Restart everything",none:"Do nothing"}[r.policy]}</td><td>${(100*r.correct/r.total).toFixed(1)}%</td><td>${r.recovered}/${SCORES.trials}</td><td>${r.falseInterventions}</td><td>${r.rollbacks}</td></tr>`).join("");
+function rig(run,label,cls){
+  const f=run.frames[t],upto=run.frames.slice(0,t+1),pct=upto.reduce((s,x)=>s+x.correct,0)/upto.length;
+  const last=[...upto].reverse().find(x=>x.action);
+  return `<div class="rig ${cls}"><h2>${label}</h2><div class="big">${f.correct}<small>/100 correct now, ${pct.toFixed(0)}% so far</small></div>`+
+  Object.entries(f.symptoms).map(([k,s])=>{const sick=s.errorRate>=.15||!s.ping;return `<div class="svc ${sick?"sick":""}"><b>${k}</b><div class="m"><span>delay</span> ${s.latencyMs}ms<div class="t"><i style="width:${Math.min(100,s.latencyMs/9)}%"></i></div></div><div class="m"><span>errors</span> ${Math.round(s.errorRate*100)}%<div class="t"><i style="width:${s.errorRate*100}%"></i></div></div><div class="dot">${s.ping?"ping":"down"}</div></div>`}).join("")+
+  `<div class="say">${f.action?`<b>Now: ${f.action.type} ${f.action.target}</b>`:last?`Watching. Last move at tick ${last.tick}: ${last.action.type} ${last.action.target}`:"Watching."}</div></div>`;
+}
+function chart(runs){
+  const c=$("chart"),r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*r;c.height=h*r;
+  const g=c.getContext("2d");g.scale(r,r);g.font="11px system-ui";
+  const x=i=>30+i*(w-40)/29,y=v=>h-18-v*(h-30)/100;
+  g.strokeStyle="#1f3a52";g.fillStyle="#7f9bb3";for(const v of[0,50,100]){g.beginPath();g.moveTo(30,y(v));g.lineTo(w-10,y(v));g.stroke();g.fillText(v,6,y(v)+4)}
+  g.fillText("break",x(5)-12,h-4);g.setLineDash([3,3]);g.beginPath();g.moveTo(x(5),10);g.lineTo(x(5),h-18);g.stroke();g.setLineDash([]);
+  [["none","#6f7f92",1.5],["restart","#ff5c6c",1.5],["dumb","#f2a93b",2],["lazarus","#3fd0f0",3]].forEach(([p,col,lw])=>{const run=runs.find(a=>a.policy===p);g.strokeStyle=col;g.lineWidth=lw;g.beginPath();run.frames.slice(0,t+1).forEach((f,i)=>i?g.lineTo(x(i),y(f.correct)):g.moveTo(x(i),y(f.correct)));g.stroke()});
+}
+function draw(){
+  const runs=window.LAZARUS_RESULTS.find(r=>r.id===CASES[n].id).runs;
+  $("rigs").innerHTML=rig(runs[0],"Lazarus","")+rig(runs[1],"Simple","d");$("tick").textContent=`tick ${t} of 29`;chart(runs);
+}
+function stop(){clearInterval(timer);timer=null;$("play").textContent="Play"}
+$("play").onclick=()=>{if(timer)return stop();if(t>=29)t=0;$("play").textContent="Pause";draw();timer=setInterval(()=>{if(t>=29)return stop();t++;draw()},700)};
+$("step").onclick=()=>{stop();t=(t+1)%30;draw()};
+$("case").onchange=e=>{stop();n=+e.target.value;t=0;draw()};
+addEventListener("resize",draw);
+n=q.has("case")?+q.get("case"):Math.max(0,CASES.findIndex(c=>c.faults.length&&!c.faults.some(f=>f.kind==="permanent")));
+t=+(q.get("t")||0);$("case").value=n;draw();
+</script></body></html>

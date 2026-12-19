@@ -1,0 +1,128 @@
+{
+  "Lazarus | as scored": {
+    "correct %": 74.4,
+    "recovered": "30/30",
+    "mean ticks": 3.6,
+    "needless": 0,
+    "undos": 21
+  },
+  "Dumb    | as scored": {
+    "correct %": 57.4,
+    "recovered": "30/30",
+    "mean ticks": 10.8,
+    "needless": 0,
+    "undos": 65
+  },
+  "Dumb-2  | as scored": {
+    "correct %": 64,
+    "recovered": "30/30",
+    "mean ticks": 7.9,
+    "needless": 0,
+    "undos": 65
+  },
+  "Lazarus | delays x2 on broken parts": {
+    "correct %": 73.4,
+    "recovered": "30/30",
+    "mean ticks": 3.9,
+    "needless": 0,
+    "undos": 26
+  },
+  "Dumb    | delays x2 on broken parts": {
+    "correct %": 57.4,
+    "recovered": "30/30",
+    "mean ticks": 10.8,
+    "needless": 0,
+    "undos": 65
+  },
+  "Dumb-2  | delays x2 on broken parts": {
+    "correct %": 64,
+    "recovered": "30/30",
+    "mean ticks": 7.9,
+    "needless": 0,
+    "undos": 65
+  },
+  "Lazarus | delays halved on broken parts": {
+    "correct %": 73.4,
+    "recovered": "30/30",
+    "mean ticks": 4,
+    "needless": 0,
+    "undos": 27
+  },
+  "Dumb    | delays halved on broken parts": {
+    "correct %": 57.4,
+    "recovered": "30/30",
+    "mean ticks": 10.8,
+    "needless": 0,
+    "undos": 65
+  },
+  "Dumb-2  | delays halved on broken parts": {
+    "correct %": 64,
+    "recovered": "30/30",
+    "mean ticks": 7.9,
+    "needless": 0,
+    "undos": 65
+  },
+  "Lazarus | noise 8%": {
+    "correct %": 61.3,
+    "recovered": "30/30",
+    "mean ticks": 3.6,
+    "needless": 1,
+    "undos": 22
+  },
+  "Dumb    | noise 8%": {
+    "correct %": 34.1,
+    "recovered": "8/30",
+    "mean ticks": 21,
+    "needless": 190,
+    "undos": 174
+  },
+  "Dumb-2  | noise 8%": {
+    "correct %": 53.1,
+    "recovered": "30/30",
+    "mean ticks": 7.9,
+    "needless": 1,
+    "undos": 65
+  },
+  "Lazarus | noise 15%": {
+    "correct %": 30.5,
+    "recovered": "7/30",
+    "mean ticks": 6.1,
+    "needless": 269,
+    "undos": 229
+  },
+  "Dumb    | noise 15%": {
+    "correct %": 22,
+    "recovered": "0/30",
+    "mean ticks": null,
+    "needless": 182,
+    "undos": 280
+  },
+  "Dumb-2  | noise 15%": {
+    "correct %": 21.1,
+    "recovered": "2/30",
+    "mean ticks": 21,
+    "needless": 239,
+    "undos": 254
+  },
+  "Lazarus | weak faults (lose 12% to 25%)": {
+    "correct %": 76.9,
+    "recovered": "22/30",
+    "mean ticks": 6,
+    "needless": 0,
+    "undos": 22
+  },
+  "Dumb    | weak faults (lose 12% to 25%)": {
+    "correct %": 75,
+    "recovered": "30/30",
+    "mean ticks": 11.5,
+    "needless": 0,
+    "undos": 65
+  },
+  "Dumb-2  | weak faults (lose 12% to 25%)": {
+    "correct %": 75.1,
+    "recovered": "27/30",
+    "mean ticks": 11,
+    "needless": 0,
+    "undos": 65
+  }
+}

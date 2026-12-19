@@ -13,4 +13,6 @@ jobs:
       - run: node test.cjs
       - run: node stress.cjs
       - run: node build.cjs
+      - run: node test.cjs && node stress.cjs && node build.cjs
+        working-directory: v2
       - run: git diff --exit-code

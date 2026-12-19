@@ -1,0 +1,60 @@
+{
+  "clearlyBeatsDumb": true,
+  "sha256": "639f614da464187f45cb27078826b2401ab29839535a9088d67b0c36b7071d96",
+  "trials": 40,
+  "totals": [
+    {
+      "policy": "lazarus",
+      "recovered": 35,
+      "cleanCases": 5,
+      "cleanRecovered": 5,
+      "cleanInterventions": 0,
+      "correct": 74405,
+      "total": 100000,
+      "meanRecoveryTicksResolvedIncludingClean": 3.1142857142857143,
+      "rollbacks": 21,
+      "falseInterventions": 0,
+      "unresolved": 5
+    },
+    {
+      "policy": "dumb",
+      "recovered": 35,
+      "cleanCases": 5,
+      "cleanRecovered": 5,
+      "cleanInterventions": 0,
+      "correct": 57394,
+      "total": 100000,
+      "meanRecoveryTicksResolvedIncludingClean": 9.257142857142858,
+      "rollbacks": 65,
+      "falseInterventions": 0,
+      "unresolved": 5
+    },
+    {
+      "policy": "restart",
+      "recovered": 11,
+      "cleanCases": 5,
+      "cleanRecovered": 5,
+      "cleanInterventions": 15,
+      "correct": 38044,
+      "total": 100000,
+      "meanRecoveryTicksResolvedIncludingClean": 1.5454545454545454,
+      "rollbacks": 0,
+      "falseInterventions": 50,
+      "unresolved": 29
+    },
+    {
+      "policy": "none",
+      "recovered": 5,
+      "cleanCases": 5,
+      "cleanRecovered": 5,
+      "cleanInterventions": 0,
+      "correct": 20954,
+      "total": 100000,
+      "meanRecoveryTicksResolvedIncludingClean": 0,
+      "rollbacks": 0,
+      "falseInterventions": 0,
+      "unresolved": 35
+    }
+  ],
+  "beatsRestart": true
+}
