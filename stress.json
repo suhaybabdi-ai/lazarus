@@ -1,0 +1,58 @@
+{
+  "Lazarus | as built": {
+    "correct %": 74.4,
+    "recovered": "15/15",
+    "mean s": 2.4,
+    "touched healthy": 0,
+    "undos": 14
+  },
+  "Dumb    | as built": {
+    "correct %": 67.5,
+    "recovered": "15/15",
+    "mean s": 5.2,
+    "touched healthy": 0,
+    "undos": 44
+  },
+  "Lazarus | all failures answer slowly (delays x2)": {
+    "correct %": 72.5,
+    "recovered": "15/15",
+    "mean s": 3.2,
+    "touched healthy": 0,
+    "undos": 20
+  },
+  "Dumb    | all failures answer slowly (delays x2)": {
+    "correct %": 67.5,
+    "recovered": "15/15",
+    "mean s": 5.2,
+    "touched healthy": 0,
+    "undos": 44
+  },
+  "Lazarus | all failures answer fast (delays halved)": {
+    "correct %": 73.2,
+    "recovered": "15/15",
+    "mean s": 2.8,
+    "touched healthy": 0,
+    "undos": 17
+  },
+  "Dumb    | all failures answer fast (delays halved)": {
+    "correct %": 67.5,
+    "recovered": "15/15",
+    "mean s": 5.2,
+    "touched healthy": 0,
+    "undos": 44
+  },
+  "Lazarus | healthy parts drop 1 request in 100": {
+    "correct %": 34.5,
+    "recovered": "0/15",
+    "mean s": null,
+    "touched healthy": 112,
+    "undos": 109
+  },
+  "Dumb    | healthy parts drop 1 request in 100": {
+    "correct %": 38.3,
+    "recovered": "0/15",
+    "mean s": null,
+    "touched healthy": 163,
+    "undos": 169
+  }
+}

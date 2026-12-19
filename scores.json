@@ -1,0 +1,34 @@
+{
+  "sha256": "734dfb20c41e48eb1ffc0d3a2cd046dd9cbbf402dc4b18ab58c532f1c0b83636",
+  "trials": 24,
+  "totals": [
+    {
+      "policy": "lazarus",
+      "correct": 44611,
+      "total": 60000,
+      "meanRecoveryTicksResolvedIncludingClean": 1.894736842105263,
+      "rollbacks": 14,
+      "falseInterventions": 0,
+      "unresolved": 5
+    },
+    {
+      "policy": "restart",
+      "correct": 20699,
+      "total": 60000,
+      "meanRecoveryTicksResolvedIncludingClean": 1,
+      "rollbacks": 0,
+      "falseInterventions": 32,
+      "unresolved": 18
+    },
+    {
+      "policy": "none",
+      "correct": 12999,
+      "total": 60000,
+      "meanRecoveryTicksResolvedIncludingClean": 0,
+      "rollbacks": 0,
+      "falseInterventions": 0,
+      "unresolved": 20
+    }
+  ],
+  "beatsRestart": true
+}

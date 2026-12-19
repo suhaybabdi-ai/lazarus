@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lazarus: can it bring a service back?</title>
+<style>
+:root{--bg:#0e1116;--card:#171c24;--line:#2a313c;--ink:#e8ecf2;--mute:#9aa4b2;--laz:#4da3ff;--res:#f0a135;--non:#8b93a1;--ok:#3ecf8e;--bad:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,Segoe UI,sans-serif}
+main{max-width:920px;margin:auto;padding:14px}
+h1{margin:6px 0 2px;font-size:24px}h2{font-size:16px;margin:22px 0 8px}
+p{margin:4px 0;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button,select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font:inherit;min-height:42px;max-width:100%}
+button.main{background:var(--laz);border-color:var(--laz);color:#06111f;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.svc{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;min-width:0}
+.svc.sick{border-color:var(--bad)}.svc.hit{box-shadow:0 0 0 3px var(--laz)}
+.svc b{font-size:17px;text-transform:uppercase}
+.svc div{font-size:13px;color:var(--mute);margin-top:3px}
+.svc .truth{color:var(--res);min-height:20px}
+.say{background:var(--card);border-left:4px solid var(--laz);border-radius:6px;padding:9px 12px;margin:8px 0;min-height:58px}
+canvas{width:100%;height:230px;background:var(--card);border-radius:12px;display:block}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:6px 0}
+.key i{display:inline-block;width:14px;height:4px;margin-right:5px;vertical-align:middle}
+.now{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0;text-align:center}
+.now div{background:var(--card);border-radius:10px;padding:8px}
+.now strong{display:block;font-size:22px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 5px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+@media(max-width:600px){.grid{grid-template-columns:1fr}table{font-size:12px}}
+</style></head><body><main>
+<h1>Lazarus</h1>
+<p>Two parts of a pretend service break at once. The controller sees only speed, errors and health pings (which can lie). Can it bring the service back?</p>
+<div class="bar">
+<button class="main" id="play">Play (30 seconds)</button>
+<button id="step">Step</button>
+<select id="case" aria-label="Scenario"></select>
+<label><input type="checkbox" id="truth" checked> show the hidden fault</label>
+</div>
+<div class="grid" id="svcs"></div>
+<div class="say" id="say" aria-live="polite"></div>
+<div class="now" id="now"></div>
+<canvas id="chart" role="img" aria-label="Correct responses out of 100 per tick for three policies"></canvas>
+<div class="key"><span><i style="background:var(--laz)"></i>Lazarus</span><span><i style="background:var(--res)"></i>Restart everything</span><span><i style="background:var(--non)"></i>Do nothing</span></div>
+<h2>Score on all sealed scenarios</h2>
+<div class="scroll"><table id="score"></table></div>
+<p id="notes"></p>
+<h2>Read this before believing it</h2>
+<p id="caveat">__CAVEAT__</p>
+<p>Sealed file SHA-256: <code style="word-break:break-all">__SHA__</code></p>
+</main>
+<script>
+__RESULTS__
+const CASES=__CASES__;
+const POL=[["lazarus","Lazarus","#4da3ff"],["restart","Restart everything","#f0a135"],["none","Do nothing","#8b93a1"]];
+const R=window.LAZARUS_RESULTS, $=id=>document.getElementById(id);
+const faults=c=>c.faults.map(f=>f.target+": "+f.kind).join(" + ")||"nothing broken";
+const type=c=>!c.faults.length?"clean":c.faults.some(f=>f.kind==="permanent")?"permanent":"repairable";
+let cur=0,tick=0,timer=null;
+CASES.forEach((c,i)=>$("case").add(new Option("Scenario "+(i+1)+": "+faults(c),i)));
+const runsFor=i=>R.find(r=>r.id===CASES[i].id).runs;
+cur=Math.max(0,CASES.findIndex((c,i)=>type(c)==="repairable"&&c.faults.some(f=>f.kind==="silent")&&runsFor(i)[0].score.rollbacks>0));
+if(!cur)cur=Math.max(0,CASES.findIndex(c=>type(c)==="repairable"&&c.faults.some(f=>f.kind==="silent")));
+$("case").value=cur;
+function words(f){
+  const a=f.action;
+  if(f.tick<5)return "Normal running. Every request is answered correctly.";
+  const act=!a?"":a.type==="rollback"?"That did not help, so Lazarus undoes its last change to "+a.target.toUpperCase()+".":"Lazarus tries: "+a.type+" on "+a.target.toUpperCase()+".";
+  if(f.tick===5)return (CASES[cur].faults.length?"Something just broke. ":"A check window starts, but nothing is broken. ")+act;
+  if(a)return act;
+  return f.correct===100?"All 100 requests answered correctly.":"Still failing, and Lazarus has no safe move left to try (or is waiting).";
+}
+function draw(){
+  const runs=runsFor(cur), c=CASES[cur], f=runs[0].frames[tick];
+  $("svcs").innerHTML=["api","cache","db"].map(t=>{
+    const s=f.symptoms[t], k=c.faults.find(x=>x.target===t);
+    const truth=$("truth").checked&&k&&tick>=5?(s.errorRate?"hidden fault: "+k.kind:"was "+k.kind+", now working"):"";
+    const lie=s.ping&&s.errorRate>0?" (lying)":"";
+    return `<div class="svc ${s.errorRate?"sick":""} ${f.action&&f.action.target===t?"hit":""}"><b>${t}</b><div>delay ${s.latencyMs} ms</div><div>errors ${Math.round(s.errorRate*100)}%</div><div>ping says ${s.ping?"OK":"DOWN"}${lie}</div><div class="truth">${truth}</div></div>`;
+  }).join("");
+  $("say").textContent="Second "+(tick+1)+" of 30. "+words(f);
+  $("now").innerHTML=POL.map((p,i)=>`<div style="color:${p[2]}">${p[1]}<strong>${runs[i].frames[tick].correct}/100</strong></div>`).join("");
+  const cv=$("chart"),d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  cv.width=w*d;cv.height=h*d;const g=cv.getContext("2d");g.scale(d,d);
+  const x=t=>34+t*(w-44)/29, y=v=>12+(100-v)*(h-34)/100;
+  g.font="11px system-ui";g.fillStyle="#9aa4b2";g.strokeStyle="#2a313c";
+  [0,50,100].forEach(v=>{g.beginPath();g.moveTo(34,y(v));g.lineTo(w-10,y(v));g.stroke();g.fillText(v,8,y(v)+4)});
+  g.fillText("correct answers per 100, each second",40,h-6);
+  g.setLineDash([4,4]);g.beginPath();g.moveTo(x(5),12);g.lineTo(x(5),y(0));g.stroke();g.setLineDash([]);
+  [2,1,0].forEach(i=>{g.strokeStyle=g.fillStyle=POL[i][2];g.lineWidth=i?2:3;g.beginPath();
+    runs[i].frames.slice(0,tick+1).forEach((fr,n)=>n?g.lineTo(x(n),y(fr.correct)):g.moveTo(x(n),y(fr.correct)));g.stroke();
+    g.beginPath();g.arc(x(tick),y(runs[i].frames[tick].correct),4,0,7);g.fill()});
+}
+function stop(){clearInterval(timer);timer=null;$("play").textContent=tick===29?"Play again":"Play (30 seconds)"}
+function next(){if(tick<29){tick++;draw()}if(tick===29)stop()}
+$("play").onclick=()=>{if(timer)return stop();if(tick===29)tick=0;draw();timer=setInterval(next,1000);$("play").textContent="Pause"};
+$("step").onclick=()=>{stop();tick=(tick+1)%30;draw()};
+$("case").onchange=e=>{cur=+e.target.value;tick=0;stop();draw()};
+$("truth").onchange=draw;addEventListener("resize",draw);
+(function(){
+  const idx=CASES.map((c,i)=>i), of=t=>idx.filter(i=>type(CASES[i])===t);
+  const rep=of("repairable"),clean=of("clean"),perm=of("permanent");
+  const rows=POL.map((p,n)=>{
+    const s=i=>runsFor(i)[n].score, sum=k=>idx.reduce((a,i)=>a+Number(s(i)[k]),0);
+    const got=rep.filter(i=>!s(i).unresolved);
+    return `<tr><td style="color:${p[2]}">${p[1]}</td><td>${(100*sum("correct")/sum("total")).toFixed(1)}%</td><td>${got.length}/${rep.length}</td><td>${got.length?(got.reduce((a,i)=>a+s(i).recoveryTicks,0)/got.length).toFixed(1)+" s":"none"}</td><td>${sum("falseInterventions")}</td><td>${sum("rollbacks")}</td></tr>`;
+  });
+  $("score").innerHTML="<tr><th>Policy</th><th>Correct answers</th><th>Recovered</th><th>Mean time</th><th>Touched healthy parts</th><th>Undos</th></tr>"+rows.join("");
+  $("notes").textContent=`${CASES.length} scenarios: ${rep.length} repairable, ${clean.length} with nothing broken, ${perm.length} with a part that cannot be repaired (the right answer there is to report it unresolved). "Recovered" and "Mean time" count repairable ones only.`;
+})();
+draw();
+</script></body></html>
